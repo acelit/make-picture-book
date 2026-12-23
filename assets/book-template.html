@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root { --ink: #4a2f1c; --paper: #fffaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #2b2018;
+    overflow: hidden;
+    font-family: "Yuanti SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; padding-bottom: 76px; }
+  .book {
+    position: relative;
+    width: min(100vw, calc((100vh - 76px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    background: var(--paper);
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  }
+  .page { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease; }
+  .page.active { opacity: 1; visibility: visible; }
+  .page img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .caption {
+    position: absolute;
+    padding: 1.1cqw 2.2cqw 1.2cqw;
+    background: rgba(255, 250, 238, .93);
+    border-radius: 1.6cqw;
+    color: var(--ink);
+    font-size: 2.2cqw;
+    line-height: 1.55;
+    text-align: center;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    box-shadow: 0 .3cqw 1.2cqw rgba(80, 50, 20, .2);
+  }
+  .caption.bl { left: 3cqw; bottom: 4cqw; }
+  .caption.br { right: 3cqw; bottom: 4cqw; }
+  .caption.tl { left: 3cqw; top: 3cqw; }
+  .caption.tr { right: 3cqw; top: 3cqw; }
+  .pageno {
+    position: absolute;
+    right: 2.2cqw;
+    bottom: 1.1cqw;
+    font-size: 1.7cqw;
+    color: rgba(255, 255, 255, .96);
+    text-shadow: 0 0 .5cqw rgba(0, 0, 0, .7), 0 0 .2cqw rgba(0, 0, 0, .6);
+  }
+
+  .cover-title {
+    position: absolute;
+    top: 4.5cqw;
+    right: 3.5cqw;
+    padding: 2.6cqw 3.6cqw 2.8cqw;
+    background: rgba(255, 250, 238, .93);
+    border-radius: 3cqw;
+    text-align: center;
+    color: var(--ink);
+    box-shadow: 0 .6cqw 2.4cqw rgba(80, 50, 20, .22);
+  }
+  .cover-title .t1 { font-size: 5.2cqw; font-weight: 700; letter-spacing: .08em; line-height: 1.22; }
+  .cover-title .t2 { margin-top: 1.2cqw; font-size: 3cqw; letter-spacing: .12em; }
+  .cover-title .t3 { margin-top: 1cqw; font-size: 2cqw; opacity: .72; letter-spacing: .08em; }
+
+  .back-title {
+    position: absolute;
+    top: 9cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2.6cqw 5cqw 2.8cqw;
+    background: rgba(255, 250, 238, .9);
+    border-radius: 3cqw;
+    text-align: center;
+    color: var(--ink);
+    box-shadow: 0 .6cqw 2.4cqw rgba(80, 50, 20, .22);
+  }
+  .back-title .fin { font-size: 6cqw; font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
+  .back-title .t3 { margin-top: 1cqw; font-size: 2.2cqw; opacity: .75; letter-spacing: .08em; }
+
+  .nav {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #f3e6d0;
+    font-size: 14px;
+    user-select: none;
+  }
+  .nav button {
+    width: 38px; height: 38px;
+    border: none; border-radius: 50%;
+    background: rgba(255, 250, 238, .16);
+    color: #fff; font-size: 18px; cursor: pointer;
+    transition: background .2s;
+  }
+  .nav button:hover { background: rgba(255, 250, 238, .32); }
+  .nav .counter { min-width: 68px; text-align: center; letter-spacing: .08em; opacity: .85; }
+  .hint { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); color: #f3e6d0; font-size: 13px; opacity: .55; transition: opacity .6s; }
+  .hint.hide { opacity: 0; }
+
+  @media print {
+    @page { size: 1792px 1024px; margin: 0; }
+    html, body { overflow: visible; background: #fff; height: auto; }
+    #stage { position: static; display: block; padding: 0; }
+    .book { width: 1792px; height: auto; aspect-ratio: auto; box-shadow: none; overflow: visible; }
+    .page {
+      position: relative;
+      inset: auto;
+      width: 1792px; height: 1024px;
+      opacity: 1; visibility: visible;
+      break-after: page; page-break-after: always;
+    }
+    .page:last-child { break-after: auto; page-break-after: auto; }
+    .nav, .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="book" id="book">
+<!--PAGES-->
+  </div>
+</div>
+
+<div class="hint" id="hint">点击画面或按 ← → 翻页</div>
+<div class="nav">
+  <button id="prev" aria-label="上一页">‹</button>
+  <span class="counter" id="counter">1 / {{TOTAL}}</span>
+  <button id="next" aria-label="下一页">›</button>
+</div>
+
+<script>
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const counter = document.getElementById('counter');
+  const hint = document.getElementById('hint');
+  let idx = 0;
+
+  function show(n) {
+    idx = Math.max(0, Math.min(pages.length - 1, n));
+    pages.forEach((p, i) => p.classList.toggle('active', i === idx));
+    counter.textContent = (idx + 1) + ' / ' + pages.length;
+    hint.classList.add('hide');
+  }
+
+  document.getElementById('prev').addEventListener('click', () => show(idx - 1));
+  document.getElementById('next').addEventListener('click', () => show(idx + 1));
+  document.getElementById('book').addEventListener('click', (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    show(e.clientX - r.left < r.width / 2 ? idx - 1 : idx + 1);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(pages.length - 1);
+  });
+
+  pages.forEach((p) => { const im = p.querySelector('img'); if (im) { const pre = new Image(); pre.src = im.src; } });
+  const start = parseInt(location.hash.replace('#p=', ''), 10);
+  show(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>
