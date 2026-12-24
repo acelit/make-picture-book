@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>杭钢公园一日游 · 粘土版 · 之之和爸爸</title>
+<style>
+  :root { --ink: #4a2f1c; --paper: #fffaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #2b2018;
+    overflow: hidden;
+    font-family: "Yuanti SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; padding-bottom: 76px; }
+  .book {
+    position: relative;
+    width: min(100vw, calc((100vh - 76px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    background: var(--paper);
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  }
+  .page { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease; }
+  .page.active { opacity: 1; visibility: visible; }
+  .page img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .caption {
+    position: absolute;
+    padding: 1.1cqw 2.2cqw 1.2cqw;
+    background: rgba(255, 250, 238, .93);
+    border-radius: 1.6cqw;
+    color: var(--ink);
+    font-size: 2.2cqw;
+    line-height: 1.55;
+    text-align: center;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    box-shadow: 0 .3cqw 1.2cqw rgba(80, 50, 20, .2);
+  }
+  .caption.bl { left: 3cqw; bottom: 4cqw; }
+  .caption.br { right: 3cqw; bottom: 4cqw; }
+  .caption.tl { left: 3cqw; top: 3cqw; }
+  .caption.tr { right: 3cqw; top: 3cqw; }
+  .pageno {
+    position: absolute;
+    right: 2.2cqw;
+    bottom: 1.1cqw;
+    font-size: 1.7cqw;
+    color: rgba(255, 255, 255, .96);
+    text-shadow: 0 0 .5cqw rgba(0, 0, 0, .7), 0 0 .2cqw rgba(0, 0, 0, .6);
+  }
+
+  .cover-title {
+    position: absolute;
+    top: 4.5cqw;
+    right: 3.5cqw;
+    padding: 2.6cqw 3.6cqw 2.8cqw;
+    background: rgba(255, 250, 238, .93);
+    border-radius: 3cqw;
+    text-align: center;
+    color: var(--ink);
+    box-shadow: 0 .6cqw 2.4cqw rgba(80, 50, 20, .22);
+  }
+  .cover-title .t1 { font-size: 5.2cqw; font-weight: 700; letter-spacing: .08em; line-height: 1.22; }
+  .cover-title .t2 { margin-top: 1.2cqw; font-size: 3cqw; letter-spacing: .12em; }
+  .cover-title .t3 { margin-top: 1cqw; font-size: 2cqw; opacity: .72; letter-spacing: .08em; }
+
+  .back-title {
+    position: absolute;
+    top: 9cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2.6cqw 5cqw 2.8cqw;
+    background: rgba(255, 250, 238, .9);
+    border-radius: 3cqw;
+    text-align: center;
+    color: var(--ink);
+    box-shadow: 0 .6cqw 2.4cqw rgba(80, 50, 20, .22);
+  }
+  .back-title .fin { font-size: 6cqw; font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
+  .back-title .t3 { margin-top: 1cqw; font-size: 2.2cqw; opacity: .75; letter-spacing: .08em; }
+
+  .nav {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #f3e6d0;
+    font-size: 14px;
+    user-select: none;
+  }
+  .nav button {
+    width: 38px; height: 38px;
+    border: none; border-radius: 50%;
+    background: rgba(255, 250, 238, .16);
+    color: #fff; font-size: 18px; cursor: pointer;
+    transition: background .2s;
+  }
+  .nav button:hover { background: rgba(255, 250, 238, .32); }
+  .nav .counter { min-width: 68px; text-align: center; letter-spacing: .08em; opacity: .85; }
+  .hint { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); color: #f3e6d0; font-size: 13px; opacity: .55; transition: opacity .6s; }
+  .hint.hide { opacity: 0; }
+
+  @media print {
+    @page { size: 1792px 1024px; margin: 0; }
+    html, body { overflow: visible; background: #fff; height: auto; }
+    #stage { position: static; display: block; padding: 0; }
+    .book { width: 1792px; height: auto; aspect-ratio: auto; box-shadow: none; overflow: visible; }
+    .page {
+      position: relative;
+      inset: auto;
+      width: 1792px; height: 1024px;
+      opacity: 1; visibility: visible;
+      break-after: page; page-break-after: always;
+    }
+    .page:last-child { break-after: auto; page-break-after: auto; }
+    .nav, .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="book" id="book">
+    <section class="page active">
+      <img src="images/00_cover.png" alt="绘本封面：爸爸和之之在杭钢公园">
+      <div class="cover-title">
+        <div class="t1">杭钢公园<br>一日游</div>
+        <div class="t2">之之 和 爸爸</div>
+        <div class="t3">2026年11月27日</div>
+      </div>
+    </section>
+    <section class="page">
+      <img src="images/01.png" alt="爸爸牵着之之走在去公园的路上">
+      <div class="caption br">秋天的下午，阳光暖暖的。<br>爸爸牵着之之出门啦。</div>
+      <div class="pageno">1</div>
+    </section>
+    <section class="page">
+      <img src="images/02.png" alt="之之指着公园门口的黑色立牌">
+      <div class="caption br">到了到了！<br>公园门口有一块大黑牌子，<br>之之指着它。</div>
+      <div class="pageno">2</div>
+    </section>
+    <section class="page">
+      <img src="images/03.png" alt="公园里高高的铁塔和金黄的树叶">
+      <div class="caption bl">公园好大呀！<br>有高高的铁塔，还有黄黄的树叶。</div>
+      <div class="pageno">3</div>
+    </section>
+    <section class="page">
+      <img src="images/04.png" alt="之之迈上小火车的台阶">
+      <div class="caption" style="left:39.5cqw; top:1.5cqw">爸爸带之之坐上<br>小火车。<br>车厢是木头做的。</div>
+      <div class="pageno">4</div>
+    </section>
+    <section class="page">
+      <img src="images/05.png" alt="小火车开动，之之在窗口举起小手">
+      <div class="caption tr">呜——呜——<br>小火车开动啦！</div>
+      <div class="pageno">5</div>
+    </section>
+    <section class="page">
+      <img src="images/06.png" alt="之之趴在窗边看外面的树">
+      <div class="caption tr">之之趴在窗边，<br>外面的树一棵一棵跑过去。</div>
+      <div class="pageno">6</div>
+    </section>
+    <section class="page">
+      <img src="images/07.png" alt="爸爸把之之抱在怀里看风景">
+      <div class="caption bl">爸爸把之之抱在怀里，<br>一起看窗外的风景。</div>
+      <div class="pageno">7</div>
+    </section>
+    <section class="page">
+      <img src="images/08.png" alt="之之在站台上向小火车挥手">
+      <div class="caption" style="left:30cqw; top:2.5cqw">小火车到站了。<br>之之挥挥手：<br>再见，小火车！</div>
+      <div class="pageno">8</div>
+    </section>
+    <section class="page">
+      <img src="images/09.png" alt="之之和爸爸在草地上捡树叶">
+      <div class="caption tl">草地上落满了树叶。<br>之之捡起一片，又捡起一片。</div>
+      <div class="pageno">9</div>
+    </section>
+    <section class="page">
+      <img src="images/10.png" alt="之之举着两片树叶给爸爸看">
+      <div class="caption br">这片叶子像小船，<br>那片叶子像小手掌。</div>
+      <div class="pageno">10</div>
+    </section>
+    <section class="page">
+      <img src="images/11.png" alt="之之把红树叶送给爸爸">
+      <div class="caption tr" style="top:1.2cqw">之之把最漂亮的叶子<br>送给爸爸。<br>爸爸说：谢谢你！</div>
+      <div class="pageno">11</div>
+    </section>
+    <section class="page">
+      <img src="images/12.png" alt="长长的旧铁轨伸向远方">
+      <div class="caption br">公园里有一条长长的旧铁轨，<br>一直伸向远方。</div>
+      <div class="pageno">12</div>
+    </section>
+    <section class="page">
+      <img src="images/13.png" alt="之之张开小手在铁轨上走平衡木">
+      <div class="caption br">之之张开小手，<br>在铁轨上走平衡木。</div>
+      <div class="pageno">13</div>
+    </section>
+    <section class="page">
+      <img src="images/14.png" alt="之之仰头看着大火车头">
+      <div class="caption tl">前面停着一辆大火车头。<br>之之抬起头：哇，好高呀！</div>
+      <div class="pageno">14</div>
+    </section>
+    <section class="page">
+      <img src="images/15.png" alt="夕阳下爸爸和之之的背影">
+      <div class="caption br">太阳慢慢落山了，<br>公园变成了金黄色。</div>
+      <div class="pageno">15</div>
+    </section>
+    <section class="page">
+      <img src="images/16.png" alt="之之骑在爸爸肩膀上回家">
+      <div class="caption bl">回家啦。之之骑在爸爸肩膀上：<br>明天还要来！</div>
+      <div class="pageno">16</div>
+    </section>
+    <section class="page">
+      <img src="images/17_back.png" alt="封底：夕阳下空空的铁轨和远去的火车头">
+      <div class="back-title">
+        <div class="fin">完</div>
+        <div class="t3">2026年11月27日 · 杭钢公园</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="hint" id="hint">点击画面或按 ← → 翻页</div>
+<div class="nav">
+  <button id="prev" aria-label="上一页">‹</button>
+  <span class="counter" id="counter">1 / 18</span>
+  <button id="next" aria-label="下一页">›</button>
+</div>
+
+<script>
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const counter = document.getElementById('counter');
+  const hint = document.getElementById('hint');
+  let idx = 0;
+
+  function show(n) {
+    idx = Math.max(0, Math.min(pages.length - 1, n));
+    pages.forEach((p, i) => p.classList.toggle('active', i === idx));
+    counter.textContent = (idx + 1) + ' / ' + pages.length;
+    hint.classList.add('hide');
+  }
+
+  document.getElementById('prev').addEventListener('click', () => show(idx - 1));
+  document.getElementById('next').addEventListener('click', () => show(idx + 1));
+  document.getElementById('book').addEventListener('click', (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    show(e.clientX - r.left < r.width / 2 ? idx - 1 : idx + 1);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(pages.length - 1);
+  });
+
+  pages.forEach((p) => { const im = p.querySelector('img'); if (im) { const pre = new Image(); pre.src = im.src; } });
+  const start = parseInt(location.hash.replace('#p=', ''), 10);
+  show(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

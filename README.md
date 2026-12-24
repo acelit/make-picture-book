@@ -11,7 +11,7 @@
 
 1. 提炼活动线，写出分镜和给 2–6 岁孩子念的文案；
 2. 逐页调用 ImageGen 生成插画，用固定的人物描述和风格片段保证全书画风统一、主角不走样；
-3. 排成「正文上画面、下方一行文字条」的版式——文字条在画面之外，**永远不会压到人物**；
+3. 排版：默认把文案放在画面下方的文字条里，文字条在画面之外，**永远不会压到人物**；也可以让文案不在底部，放到画面的空白处，**不遮挡画面主体**即可；
 4. 输出翻页 HTML、PDF、无字原图和带文字的绘本图片。
 
 也可以在已有绘本上「换一种风格重做」：把原插画当参考图、只改风格片段重出全套，人物和构图会保持住。
@@ -70,6 +70,40 @@ python3 scripts/export_book.py examples/watercolor/book.html --pdf out.pdf --png
 
 两套的 `book.html` 都由 `scripts/build_band.py` 生成，与实际交付的成品只差画面/文字条高度百分比的小数位
 （模板写 4 位 `93.1641%` / `6.8359%`，成品是 2 位 `93.16%` / `6.84%`，换算后都是 954px / 70px）。
+
+### 老版实例：文案不在底部（浮层文字框）
+
+《杭钢公园一日游 · 之之和爸爸》——同一套分镜（18 页：封面 1 + 正文 16 + 封底 1），水彩与粘土两种风格。
+文案是浮在画面上的文字框，**不都在底部**：画面下半部被人物或道具占住时，就把框挪到画面空白处。
+
+![水彩版 封面 + 01–08 页](docs/overlay-watercolor-1.jpg)
+
+![水彩版 09–16 页 + 封底](docs/overlay-watercolor-2.jpg)
+
+![粘土版 封面 + 01–08 页](docs/overlay-clay-1.jpg)
+
+![粘土版 09–16 页 + 封底](docs/overlay-clay-2.jpg)
+
+水彩版里文案不在底部的页：
+
+| 页 | 位置 | 文案 | 画面下半部 |
+| --- | --- | --- | --- |
+| 04 | 顶部居中 `left:37cqw; top:1.5cqw` | 爸爸带之之坐上小火车。车厢是木头做的。 | 台阶和铁轨 |
+| 05 | 右上 `tr` | 呜——呜——小火车开动啦！ | 车厢和车窗里的人 |
+| 06 | 右上 `tr` | 之之趴在窗边，外面的树一棵一棵跑过去。 | 窗框和趴在窗边的之之 |
+| 08 | 顶部居中 `left:30cqw; top:2.5cqw` | 小火车到站了。之之挥挥手：再见，小火车！ | 站台、小火车和父女俩 |
+| 11 | 右上 `tr`（`top:1.2cqw`） | 之之把最漂亮的叶子送给爸爸。爸爸说：谢谢你！ | 蹲在右下角的爸爸 |
+| 14 | 左上 `tl` | 前面停着一辆大火车头。之之抬起头：哇，好高呀！ | 火车头和铁轨 |
+
+粘土版构图不同：04 的框挪到 `left:39.5cqw`，09 从右下 `br` 改到左上 `tl`，其余页与水彩版一致。
+
+仓库里的 `examples/overlay-watercolor/` 和 `examples/overlay-clay/` 各含 `book.json`（分镜、文案与每页 `pos`）、
+`book.html` 和 18 张原图，可直接打开看效果，也可重跑脚本验证流程：
+
+```bash
+python3 scripts/build_book.py examples/overlay-watercolor/book.json --out examples/overlay-watercolor/book.html
+python3 scripts/shoot_pages.py examples/overlay-watercolor/book.html --out shots --full
+```
 
 ## 支持的 32 种风格
 
@@ -220,8 +254,12 @@ hand-painted watercolour and coloured-pencil picture-book illustration, soft tra
 
 ### 老版：浮层文字框
 
+文案**默认放在底部**；底部会压到人物或放不下时，也可以**不在底部**，把文字框放到画面的空白处
+（天空、窗外、地面、树叶、车窗、路面），只要**不遮挡画面主体**（不压脸、不压身体、不压手脚）即可。
+实例见上文「老版实例：文案不在底部」。
+
 需要「文字框浮在画面上」的版式时改用 `scripts/build_book.py`。文字框是唯一会遮挡画面的东西，
-规则目标是**永远落在画面的空白区**（天空、窗外、地面、树叶、车窗、路面）。
+规则目标是**永远落在画面的空白区**。
 
 所有尺寸用 `cqw`（1cqw = 书框宽度的 1%），导出时书框宽 1792px：
 
@@ -258,7 +296,9 @@ make-picture-book/
 │   └── style-images/             32 张风格参考图 + _index.json
 ├── examples/
 │   ├── watercolor/               《之之两岁啦》水彩风成品（book.json + book.html + 18 张原图）
-│   └── clay/                     《之之两岁啦》粘土风成品（同上）
+│   ├── clay/                     《之之两岁啦》粘土风成品（同上）
+│   ├── overlay-watercolor/       《杭钢公园一日游》水彩风成品（老版浮层文字框，文案不都在底部）
+│   └── overlay-clay/             《杭钢公园一日游》粘土风成品（同上）
 └── docs/                         本 README 用的预览图
 ```
 
