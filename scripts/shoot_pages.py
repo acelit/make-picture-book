@@ -8,9 +8,11 @@ Each page is reached through the book's #p=N deep link, so the shots match what 
 `--pages` counts every section, cover included: 1 is the cover, body page k is k+1, and the last
 number is the back cover. export_book.py names its PNGs by body page instead, so shot p04.png
 corresponds to exported 03.png.
-With --full the navigation bar and hint are removed and the book fills the window, so the
-shots match the exported PDF/PNG pages. Use --full when judging caption placement, since that
-is what the reader finally gets.
+With --full the navigation bar and hint are removed and the book fills the whole window, so the
+shots match the exported PDF/PNG pages pixel for pixel. Use --full when judging caption placement
+and cropping, since that is what the reader finally gets. Keep the default 1792x1024 window with
+--full: the exported page is 1792x1024, which is 7:4 and not 16:9, so any other window size
+stretches the book instead of matching the export.
 Set CHROME=/path/to/chrome if Chrome is not in a standard location.
 """
 import argparse
@@ -30,7 +32,7 @@ CANDIDATES = [
 
 FULL_CSS = """<style>
   #stage { padding-bottom: 0 !important; }
-  .book { width: 100vw !important; box-shadow: none !important; }
+  .book { width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; box-shadow: none !important; }
   .nav, .hint { display: none !important; }
 </style>
 </head>"""

@@ -10,8 +10,8 @@
 一个跨平台安装的 skill，给它一组家庭照片或一段视频，它会：
 
 1. 提炼活动线，写出分镜和给 2–6 岁孩子念的文案；
-2. 逐页调用 ImageGen 生成 16:9 插画，用固定的人物描述和风格片段保证全书画风统一、主角不走样；
-3. 把文字框排到画面的空白区——**不压脸、不压身体、不压手脚**；
+2. 逐页调用 ImageGen 生成插画，用固定的人物描述和风格片段保证全书画风统一、主角不走样；
+3. 排成「正文上画面、下方一行文字条」的版式——文字条在画面之外，**永远不会压到人物**；
 4. 输出翻页 HTML、PDF、无字原图和带文字的绘本图片。
 
 也可以在已有绘本上「换一种风格重做」：把原插画当参考图、只改风格片段重出全套，人物和构图会保持住。
@@ -29,7 +29,7 @@ Chrome 不在标准路径时用 `CHROME=/path/to/chrome` 指定。
 
 ## 实测产出：两本跑通的绘本
 
-同一套分镜（18 页：封面 1 + 正文 16 + 封底 1），两种风格，都已完整跑通并导出。
+《之之两岁啦》——同一套分镜（18 页：封面 1 + 正文 16 + 封底 1）、同一套文案，两种风格，都用默认版式完整跑通并导出。
 
 ### 1. 默认风格 · 2D 手绘水彩绘本风
 
@@ -49,22 +49,27 @@ Chrome 不在标准路径时用 `CHROME=/path/to/chrome` 指定。
 | --- | --- | --- |
 | 风格编号 | 13 水彩 + 15 彩铅（默认预设） | 01 粘土风 |
 | 页数 | 18（封面 1 + 正文 16 + 封底 1） | 18（同上） |
-| 页面尺寸 | 1792×1024（16:9） | 1792×1024（16:9） |
-| 无字原图 | 18 张，74 MB | 18 张，59 MB |
-| PDF | 18 页，87.8 MB | 18 页，81.2 MB |
-| 带文字绘本图片 | 18 张，58 MB | 18 张，45 MB |
-| 文字框位置 | 按水彩构图排 | 重新按粘土构图排（2 页调整） |
+| 页面尺寸 | 1792×1024（7:4） | 1792×1024（7:4） |
+| 版式 | 封面封底整幅不裁切；正文上 954px 画面 + 下 70px 文字条 | 同上 |
+| 无字原图 | 18 张，66.6 MB | 18 张，53.4 MB |
+| PDF | 18 页，72.5 MB | 18 页，64.1 MB |
+| 带文字绘本图片 | 18 张，50.5 MB | 18 张，37.2 MB |
+| 调过 `focus` 的页 | 4 页（02 / 04 / 09 / 11） | 6 页（06 / 09 / 10 / 14 / 15 / 16） |
 
-两版的分镜、文案、人物完全相同，只有画风和文字框位置不同——粘土版因为构图变了，第 4 页和第 9 页的文字框各挪了一次位置。
+两版的分镜、文案、人物完全相同，只有画风不同。因为文字条在画面之外，两版都不需要为文字挪人物，
+只需要按各自构图调 `focus`，保证正文那 954px 的裁切窗口不切头、不切脚。
 
-仓库里的 `examples/watercolor/` 和 `examples/clay/` 各含 `book.json`（分镜与文字框坐标）、`book.html`（翻页书）和 18 张原图，可直接打开看效果，也可重跑脚本验证流程：
+仓库里的 `examples/watercolor/` 和 `examples/clay/` 各含 `book.json`（分镜、文案与 `focus`）、`book.html`（翻页书）
+和 18 张原图，可直接打开看效果，也可重跑脚本验证流程：
 
 ```bash
-python3 scripts/build_book.py examples/watercolor/book.json --out examples/watercolor/book.html
+python3 scripts/build_band.py examples/watercolor/book.json --out examples/watercolor/book.html
+python3 scripts/shoot_pages.py examples/watercolor/book.html --out shots --full
 python3 scripts/export_book.py examples/watercolor/book.html --pdf out.pdf --png-dir out
 ```
 
-`examples/watercolor/book.html` 由 `scripts/build_book.py` 生成，与实际交付的成品逐字节一致（仅空白符不同）。
+两套的 `book.html` 都由 `scripts/build_band.py` 生成，与实际交付的成品只差画面/文字条高度百分比的小数位
+（模板写 4 位 `93.1641%` / `6.8359%`，成品是 2 位 `93.16%` / `6.84%`，换算后都是 954px / 70px）。
 
 ## 支持的 32 种风格
 
@@ -173,14 +178,50 @@ hand-painted watercolour and coloured-pencil picture-book illustration, soft tra
 ## 工作流程
 
 1. **确认输入**：主角名字、年龄、绘本标题、日期地点、风格，一次问完。
-2. **写分镜**：一页一个动作，按时间顺序；文案短句、口语、每页 1–3 句、每行 ≤ 14 字。先把分镜表给用户过目再出图——改分镜比改图便宜。
+2. **写分镜**：一页一个动作，按时间顺序；文案短句、口语、**每页一句话**，一行排下（文字条只有一行，超过 38 个全角字就缩写）。先把分镜表给用户过目再出图——改分镜比改图便宜。
 3. **生成插画**：逐页 ImageGen，`size: "1792x1024"`；输入图最多 3 张（主角照片 + 场景照片 + 风格参考图）；插画里**不放任何文字**，标题、页码、对话全部由 HTML 叠加。生成后逐页比对服装和脸，漂移就重生成该页。
-4. **排文字框**：写 `book.json` → `build_book.py` → `shoot_pages.py --full` → `contact_sheet.py`，然后**看图核验**：联系表 → 拿不准的页单独 Read 原图 → 放不下就改文案（先换断行，再缩短句子）→ 重新截图复验。不要凭坐标推断「应该没问题」，构图在生成时会有偏移。
+4. **排版与裁切**：写 `book.json` → `build_band.py` → `shoot_pages.py --full` → `contact_sheet.py`，然后**看图核验**：联系表 → 拿不准的页单独 Read 原图量头顶和脚底所在的行号 → 头顶或脚被切到就调该页的 `focus` → 重新截图复验。不要凭坐标推断「应该没问题」，构图在生成时会有偏移。
 5. **导出**：`export_book.py` 一次出 PDF 和逐页 PNG，并核对页数与页面尺寸。
 
-## 文字框排版规则
+## 版式与裁切规则
 
-文字框是唯一会遮挡画面的东西，规则目标是**永远落在画面的空白区**（天空、窗外、地面、树叶、车窗、路面）。
+### 默认版式：上画面 + 下文字条
+
+| 页 | 画面 | 文字 |
+| --- | --- | --- |
+| 封面 | 整幅 1792×1024，不裁切 | 无文字条；只在空白处叠一个标题 |
+| 正文 | 上方 954px（`object-fit: cover`） | 下方 70px 米色文字条，居中一行，右下角页码 |
+| 封底 | 整幅 1792×1024，不裁切 | 无 |
+
+文字条在画面之外，**永远不会压到人物**，所以正文页要核验的只有一件事：裁切有没有切到头或脚。
+
+源图 1024px 高，正文只显示 954px，纵向最多能挪 70px。`focus` 的纵向百分比决定窗口位置：
+`y0 = round((1024 - 954) * fy)`，可见窗口 = `[y0, y0 + 954]`。
+
+| `focus` | 可见行 | 用途 |
+| --- | --- | --- |
+| `"50% 0%"` | 0 – 954 | 主体贴顶（气球、彩灯顶到边） |
+| `"50% 50%"`（默认） | 35 – 989 | 上下各裁 35px |
+| `"50% 100%"` | 70 – 1024 | 主体贴底（礼物盒、脚） |
+
+`build_band.py` 会把每页的可见行号窗口打印出来，先拿它核对，再看图。
+
+文字条：`font-size: 2.2cqw; letter-spacing: .04em; line-height: 1.4; padding: 0 6cqw; white-space: nowrap`。
+一行，1792px 宽下可用约 1577px，一个全角字约 41px → **最多约 38 个全角字**（半角按 0.5 个字算）。
+放不下就缩写文案，**不要加行**——文字条只有一行高，加行会溢出。
+
+几条硬规则：
+
+- 正文裁切不切头、不切脚；脚底被切到鞋底边缘也要修。气球、彩灯、桌腿这类道具被裁掉一点无妨。
+- 内容纵向超过 954px 时 `focus` 救不回来，**重出该页**，并在 prompt 的 `Composition/framing` 里写明上下留空、主体完整在画面内。
+- 封面标题放空白处，别压脸。
+- 不用 `max-width` 让浏览器自动折行，一律 `white-space: nowrap`。
+- 像素启发式（按行取中位数、按亮度找头发/鞋底）在这类图上不可靠；可靠做法是 Read 局部放大图 + 画行号网格线，肉眼量行号。
+
+### 老版：浮层文字框
+
+需要「文字框浮在画面上」的版式时改用 `scripts/build_book.py`。文字框是唯一会遮挡画面的东西，
+规则目标是**永远落在画面的空白区**（天空、窗外、地面、树叶、车窗、路面）。
 
 所有尺寸用 `cqw`（1cqw = 书框宽度的 1%），导出时书框宽 1792px：
 
@@ -191,9 +232,6 @@ hand-painted watercolour and coloured-pencil picture-book illustration, soft tra
 
 半角字符（数字、字母）按 0.5 个字算。预设四角类：`tl` 左上、`tr` 右上、`bl` 左下、`br` 右下（`left`/`right: 3cqw`，`top: 3cqw` 或 `bottom: 4cqw`；底部留 4cqw 是为了避开右下角页码）。四角都放不下时用内联坐标，如 `style="left:39.5cqw; top:1.5cqw"`。
 
-几条硬规则：
-
-- 不用 `max-width` 让浏览器自动折行，一律 `white-space: nowrap` + 手动 `<br>`，框宽才可控。
 - 底部的框最容易压到脚，人物站在画面下半部时优先选 `tl` / `tr`。
 - 文字框和人物「贴边」也算不合格，留出肉眼能分辨的空隙。
 - **不要**为了塞下文字框去挪人物，改文案。
@@ -205,20 +243,22 @@ make-picture-book/
 ├── SKILL.md                      技能主文件（Qoder 读取 name + description 决定何时触发）
 ├── README.md                     本文件
 ├── assets/
-│   └── book-template.html        翻页书模板（{{TITLE}} / {{TOTAL}} / <!--PAGES--> 三个占位符）
+│   ├── book-band-template.html   默认版式模板（{{TITLE}} / {{TOTAL}} / __PIC_PCT__ / __BAND_PCT__ / <!--PAGES-->）
+│   └── book-template.html        老版浮层文字框模板（{{TITLE}} / {{TOTAL}} / <!--PAGES-->）
 ├── scripts/
-│   ├── build_book.py             book.json → 翻页 HTML，并打印每页文字框矩形
-│   ├── shoot_pages.py            逐页截图（#p=N 深链），--full 与导出页一致
+│   ├── build_band.py             book.json → 默认版式翻页 HTML，并打印每页可见的源图行号窗口
+│   ├── build_book.py             book.json → 老版翻页 HTML，并打印每页文字框矩形
+│   ├── shoot_pages.py            逐页截图（#p=N 深链），--full 与导出页逐像素一致
 │   ├── contact_sheet.py          把截图拼成联系表
 │   └── export_book.py            HTML → PDF + 逐页 PNG
 ├── references/
 │   ├── story.md                  分镜、主角一致性、文案、封面封底、落盘命名
-│   ├── layout.md                 文字框尺寸公式、四角预设、选位流程、踩过的坑
+│   ├── layout.md                 默认版式几何与裁切窗口算法、老版文字框公式、踩过的坑
 │   ├── styles.md                 32 种风格的提示词片段与注意事项
 │   └── style-images/             32 张风格参考图 + _index.json
 ├── examples/
-│   ├── watercolor/               默认水彩风成品（book.json + book.html + 18 张原图）
-│   └── clay/                     粘土风成品（同上）
+│   ├── watercolor/               《之之两岁啦》水彩风成品（book.json + book.html + 18 张原图）
+│   └── clay/                     《之之两岁啦》粘土风成品（同上）
 └── docs/                         本 README 用的预览图
 ```
 
@@ -226,10 +266,13 @@ make-picture-book/
 
 | 脚本 | 作用 |
 | --- | --- |
-| `scripts/build_book.py` | `book.json` → 翻页 HTML，并打印每页文字框矩形（cqw 与 1792px 两种单位） |
-| `scripts/shoot_pages.py` | 逐页截图。`--full` 去掉导航条、书铺满窗口，与导出页一致；排版核验一律加 `--full` |
+| `scripts/build_band.py` | `book.json` → 默认版式翻页 HTML（正文上画面下文字条），并打印每页可见的源图行号窗口 |
+| `scripts/build_book.py` | `book.json` → 老版翻页 HTML（文字框浮在画面上），并打印每页文字框矩形（cqw 与 1792px 两种单位） |
+| `scripts/shoot_pages.py` | 逐页截图。`--full` 去掉导航条、书铺满 1792×1024 窗口，与导出页逐像素一致；排版核验一律加 `--full` |
 | `scripts/contact_sheet.py` | 把截图拼成联系表，`--cols` / `--width` / `--label` |
 | `scripts/export_book.py` | HTML → PDF + 逐页 PNG，核对页数与 MediaBox |
+
+`--full` 必须配默认的 1792×1024 窗口：导出页是 1792×1024（7:4，不是 16:9），换尺寸会把书拉伸。
 
 页码有两套编号，别混：`shoot_pages.py --pages` 把封面算第 1 页（正文第 k 页 = k+1）；`export_book.py` 的 PNG 按正文页码命名（封面 `00_封面.png`，正文 `01.png`）。所以截图 `p04.png` 对应导出图 `03.png`。
 
@@ -238,4 +281,4 @@ make-picture-book/
 - 只有场景描述、没有主角照片时，人物长相每页可能略有差异。
 - 09 日式漫画风是黑白、26 赛博朋克风与儿童绘本基调冲突、32 超写实摄影风基本等于把照片重拍一遍——这几种要先跟用户确认。
 - 23 像素风会丢表情细节，24 低多边形风会把人脸切成平面，16 水墨风人物细节少、辨识度靠服装和发型撑着。
-- PDF 80–90 MB 属正常体积（无损 PNG 原图），不压缩。
+- PDF 60–90 MB 属正常体积（无损 PNG 原图），不压缩。

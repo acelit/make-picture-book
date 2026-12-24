@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>杭钢公园一日游 · 之之和爸爸</title>
+<title>之之两岁啦</title>
 <style>
-  :root { --ink: #4a2f1c; --paper: #fffaf0; }
+  :root { --ink: #7b4a25; --paper: #f7edd9; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     height: 100%;
@@ -26,63 +26,47 @@
   }
   .page { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease; }
   .page.active { opacity: 1; visibility: visible; }
-  .page img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .page img {
+    position: absolute; left: 0; top: 0;
+    width: 100%; height: 93.1641%;
+    object-fit: cover; object-position: 50% 50%;
+    display: block;
+  }
+  .page.full img { height: 100%; }
 
-  .caption {
-    position: absolute;
-    padding: 1.1cqw 2.2cqw 1.2cqw;
-    background: rgba(255, 250, 238, .93);
-    border-radius: 1.6cqw;
+  .band {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 6.8359%;
+    padding: 0 6cqw;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--paper);
     color: var(--ink);
     font-size: 2.2cqw;
-    line-height: 1.55;
+    line-height: 1.4;
     text-align: center;
     letter-spacing: .04em;
     white-space: nowrap;
-    box-shadow: 0 .3cqw 1.2cqw rgba(80, 50, 20, .2);
   }
-  .caption.bl { left: 3cqw; bottom: 4cqw; }
-  .caption.br { right: 3cqw; bottom: 4cqw; }
-  .caption.tl { left: 3cqw; top: 3cqw; }
-  .caption.tr { right: 3cqw; top: 3cqw; }
   .pageno {
     position: absolute;
-    right: 2.2cqw;
-    bottom: 1.1cqw;
-    font-size: 1.7cqw;
-    color: rgba(255, 255, 255, .96);
-    text-shadow: 0 0 .5cqw rgba(0, 0, 0, .7), 0 0 .2cqw rgba(0, 0, 0, .6);
+    right: 2.4cqw;
+    bottom: 1.2cqw;
+    font-size: 1.6cqw;
+    color: rgba(123, 74, 37, .45);
+    letter-spacing: .06em;
   }
-
   .cover-title {
     position: absolute;
-    top: 4.5cqw;
-    right: 3.5cqw;
-    padding: 2.6cqw 3.6cqw 2.8cqw;
-    background: rgba(255, 250, 238, .93);
-    border-radius: 3cqw;
-    text-align: center;
+    left: 3cqw;
+    top: 1.8cqw;
+    font-size: 4.8cqw;
+    font-weight: 700;
+    letter-spacing: .08em;
+    line-height: 1.1;
     color: var(--ink);
-    box-shadow: 0 .6cqw 2.4cqw rgba(80, 50, 20, .22);
+    white-space: nowrap;
   }
-  .cover-title .t1 { font-size: 5.2cqw; font-weight: 700; letter-spacing: .08em; line-height: 1.22; }
-  .cover-title .t2 { margin-top: 1.2cqw; font-size: 3cqw; letter-spacing: .12em; }
-  .cover-title .t3 { margin-top: 1cqw; font-size: 2cqw; opacity: .72; letter-spacing: .08em; }
-
-  .back-title {
-    position: absolute;
-    top: 9cqw;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 2.6cqw 5cqw 2.8cqw;
-    background: rgba(255, 250, 238, .9);
-    border-radius: 3cqw;
-    text-align: center;
-    color: var(--ink);
-    box-shadow: 0 .6cqw 2.4cqw rgba(80, 50, 20, .22);
-  }
-  .back-title .fin { font-size: 6cqw; font-weight: 700; letter-spacing: .2em; text-indent: .2em; }
-  .back-title .t3 { margin-top: 1cqw; font-size: 2.2cqw; opacity: .75; letter-spacing: .08em; }
+  .cover-title.right { left: auto; right: 3cqw; }
 
   .nav {
     position: fixed;
@@ -128,100 +112,92 @@
 <body>
 <div id="stage">
   <div class="book" id="book">
-    <section class="page active">
-      <img src="images/00_cover.png" alt="绘本封面：爸爸和之之在杭钢公园">
-      <div class="cover-title">
-        <div class="t1">杭钢公园<br>一日游</div>
-        <div class="t2">之之 和 爸爸</div>
-        <div class="t3">2026年11月27日</div>
-      </div>
+    <section class="page full active">
+      <img src="images/00_cover.png" alt="全家人站在一起，之之站在最前面，墙上挂着气球和彩灯，脚边是一排工程车">
+      <div class="cover-title">之之两岁啦</div>
     </section>
     <section class="page">
-      <img src="images/01.png" alt="爸爸牵着之之走在去公园的路上">
-      <div class="caption br">秋天的下午，阳光暖暖的。<br>爸爸牵着之之出门啦。</div>
+      <img src="images/01.png" alt="爸爸站在小凳子上，手里拿着气球和彩灯">
+      <div class="band">今天是个特别的日子，爸爸早早起来布置家。</div>
       <div class="pageno">1</div>
     </section>
     <section class="page">
-      <img src="images/02.png" alt="之之指着公园门口的黑色立牌">
-      <div class="caption br">到了到了！<br>公园门口有一块大黑牌子，<br>之之指着它。</div>
+      <img src="images/02.png" alt="墙上挂满各种颜色的气球，爸爸在系一个黄气球" style="object-position:50% 100%">
+      <div class="band">红的黄的蓝的气球，挂满了客厅。</div>
       <div class="pageno">2</div>
     </section>
     <section class="page">
-      <img src="images/03.png" alt="公园里高高的铁塔和金黄的树叶">
-      <div class="caption bl">公园好大呀！<br>有高高的铁塔，还有黄黄的树叶。</div>
+      <img src="images/03.png" alt="地板上摆着一排工程车，爸爸跪在后面摆车">
+      <div class="band">挖掘机、推土机、吊机，还有一辆油罐车。</div>
       <div class="pageno">3</div>
     </section>
     <section class="page">
-      <img src="images/04.png" alt="之之迈上小火车的台阶">
-      <div class="caption" style="left:37cqw; top:1.5cqw">爸爸带之之坐上<br>小火车。<br>车厢是木头做的。</div>
+      <img src="images/04.png" alt="之之举着双手，仰头看着气球大笑" style="object-position:50% 100%">
+      <div class="band">之之醒啦！哇，好多气球呀！</div>
       <div class="pageno">4</div>
     </section>
     <section class="page">
-      <img src="images/05.png" alt="小火车开动，之之在窗口举起小手">
-      <div class="caption tr">呜——呜——<br>小火车开动啦！</div>
+      <img src="images/05.png" alt="之之踮着脚把彩灯递给爸爸">
+      <div class="band">之之也要来帮忙，给爸爸递彩灯。</div>
       <div class="pageno">5</div>
     </section>
     <section class="page">
-      <img src="images/06.png" alt="之之趴在窗边看外面的树">
-      <div class="caption tr">之之趴在窗边，<br>外面的树一棵一棵跑过去。</div>
+      <img src="images/06.png" alt="彩灯亮起，之之和爸爸仰头看着">
+      <div class="band">彩灯亮起来啦，一闪一闪真好看。</div>
       <div class="pageno">6</div>
     </section>
     <section class="page">
-      <img src="images/07.png" alt="爸爸把之之抱在怀里看风景">
-      <div class="caption bl">爸爸把之之抱在怀里，<br>一起看窗外的风景。</div>
+      <img src="images/07.png" alt="之之站在电视前指着屏幕，电视上是之之生日快乐的壁纸">
+      <div class="band">电视上是之之的生日壁纸，写着：之之生日快乐！</div>
       <div class="pageno">7</div>
     </section>
     <section class="page">
-      <img src="images/08.png" alt="之之在站台上向小火车挥手">
-      <div class="caption" style="left:30cqw; top:2.5cqw">小火车到站了。<br>之之挥挥手：<br>再见，小火车！</div>
+      <img src="images/08.png" alt="妈妈把草莓奶油蛋糕放到小圆桌上，之之在旁边看">
+      <div class="band">还有之之最爱吃的，生日蛋糕！</div>
       <div class="pageno">8</div>
     </section>
     <section class="page">
-      <img src="images/09.png" alt="之之和爸爸在草地上捡树叶">
-      <div class="caption br">草地上落满了树叶。<br>之之捡起一片，又捡起一片。</div>
+      <img src="images/09.png" alt="晚上，全家人围着蛋糕坐在一起" style="object-position:50% 100%">
+      <div class="band">到了晚上，全家人一起过生日。</div>
       <div class="pageno">9</div>
     </section>
     <section class="page">
-      <img src="images/10.png" alt="之之举着两片树叶给爸爸看">
-      <div class="caption br">这片叶子像小船，<br>那片叶子像小手掌。</div>
+      <img src="images/10.png" alt="全家人拍手唱生日歌，之之坐在蛋糕后面">
+      <div class="band">祝你生日快乐——大家一起唱生日歌。</div>
       <div class="pageno">10</div>
     </section>
     <section class="page">
-      <img src="images/11.png" alt="之之把红树叶送给爸爸">
-      <div class="caption tr" style="top:1.2cqw">之之把最漂亮的叶子<br>送给爸爸。<br>爸爸说：谢谢你！</div>
+      <img src="images/11.png" alt="之之鼓起腮帮子吹蜡烛" style="object-position:50% 100%">
+      <div class="band">之之鼓起腮帮子，呼——蜡烛吹灭啦！</div>
       <div class="pageno">11</div>
     </section>
     <section class="page">
-      <img src="images/12.png" alt="长长的旧铁轨伸向远方">
-      <div class="caption br">公园里有一条长长的旧铁轨，<br>一直伸向远方。</div>
+      <img src="images/12.png" alt="爷爷奶奶爸爸妈妈围着之之，爷爷摸着他的头">
+      <div class="band">爷爷、奶奶、爸爸、妈妈，都祝之之生日快乐。</div>
       <div class="pageno">12</div>
     </section>
     <section class="page">
-      <img src="images/13.png" alt="之之张开小手在铁轨上走平衡木">
-      <div class="caption br">之之张开小手，<br>在铁轨上走平衡木。</div>
+      <img src="images/13.png" alt="之之自己拿着小勺子吃蛋糕">
+      <div class="band">蛋糕真甜呀，之之吃了一大口。</div>
       <div class="pageno">13</div>
     </section>
     <section class="page">
-      <img src="images/14.png" alt="之之仰头看着大火车头">
-      <div class="caption tl">前面停着一辆大火车头。<br>之之抬起头：哇，好高呀！</div>
+      <img src="images/14.png" alt="全家人挤在一起拍合影，爷爷举着手机">
+      <div class="band">一、二、三——全家人拍张合影！</div>
       <div class="pageno">14</div>
     </section>
     <section class="page">
-      <img src="images/15.png" alt="夕阳下爸爸和之之的背影">
-      <div class="caption br">太阳慢慢落山了，<br>公园变成了金黄色。</div>
+      <img src="images/15.png" alt="之之坐在地上抱着黄色挖掘机大笑">
+      <div class="band">之之抱着挖掘机，笑得眼睛弯弯的。</div>
       <div class="pageno">15</div>
     </section>
     <section class="page">
-      <img src="images/16.png" alt="之之骑在爸爸肩膀上回家">
-      <div class="caption bl">回家啦。之之骑在爸爸肩膀上：<br>明天还要来！</div>
+      <img src="images/16.png" alt="之之抱着挖掘机靠在妈妈怀里打哈欠">
+      <div class="band">今天真是完美的一天！之之两岁啦！</div>
       <div class="pageno">16</div>
     </section>
-    <section class="page">
-      <img src="images/17_back.png" alt="封底：夕阳下空空的铁轨和远去的火车头">
-      <div class="back-title">
-        <div class="fin">完</div>
-        <div class="t3">2026年11月27日 · 杭钢公园</div>
-      </div>
+    <section class="page full">
+      <img src="images/17_back.png" alt="安静的客厅，墙上挂着气球和彩灯，地上散落着工程车和气球">
     </section>
   </div>
 </div>
